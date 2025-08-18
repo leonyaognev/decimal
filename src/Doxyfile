@@ -1,0 +1,6 @@
+PROJECT_NAME           = "s21_decimal"
+RECURSIVE              = YES
+INPUT                  = ./src ./s21_decimal.h
+OUTPUT_DIRECTORY       = ./build/docs
+GENERATE_LATEX         = NO
+EXTRACT_ALL            = YES
