@@ -33,8 +33,9 @@ OS         := $(shell uname -s)
 
 # ---------------------------------------------------------------------------
 # Dynamic bar width (80% of terminal width minus padding)
-TERM_WIDTH := $(shell tput cols)
-BAR_WIDTH  := $(shell echo $$(( $(TERM_WIDTH) * 80 / 100 - 20 )))
+TERM_WIDTH := $(shell stty size 2>/dev/null | awk '{print $$2}')
+TERM_WIDTH := $(if $(TERM_WIDTH),$(TERM_WIDTH),80)
+BAR_WIDTH  := $(shell expr $(TERM_WIDTH) \* 80 / 100 - 20)
 
 # Function to print progress bar
 define print_bar
@@ -70,7 +71,6 @@ build/obj/%.o: ./src/%.c
 $(TARGET): mkbuild $(OBJ)
 	@$(call print_bar,1,2,target archive:     )
 	@ar rcs $(TARGET) $(OBJ)
-	@sleep 0.2
 	@$(call print_bar,1,1,target archive:     )
 
 # ---------------------------------------------------------------------------
@@ -84,7 +84,6 @@ build/gcov/%.o: ./src/%.c
 lib_gcov: mkbuild $(OBJ_GCOV)
 	@$(call print_bar,1,2,gcov archive:       )
 	@ar rcs ./build/gcov/lib_gcov.a $(OBJ_GCOV)
-	@sleep 0.2
 	@$(call print_bar,1,1,gcov archive:       )
 
 # ---------------------------------------------------------------------------
@@ -92,7 +91,6 @@ test: mkbuild lib_gcov $(OBJ_GCOV)
 	@$(call print_bar,1,2,test build:         )
 	@$(CC) -o build/gcov/test $(TEST_SRC) $(CFLAGS) $(GCOV_FLAGS) \
 		-L./build/gcov -l:lib_gcov.a -lcheck -lm
-	@sleep 0.2
 	@$(call print_bar,1,1,test build:         )
 
 run_test: test
